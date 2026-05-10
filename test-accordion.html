@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Accordion Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .MuiAccordion-root {
+            border: 1px solid #ddd;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .MuiAccordionSummary-root {
+            padding: 16px;
+            background-color: #f5f5f5;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .MuiAccordionSummary-expandIconWrapper {
+            display: inline-block;
+            margin-left: auto;
+        }
+        .MuiAccordionDetails-root {
+            padding: 16px;
+            border-top: 1px solid #ddd;
+        }
+        .MuiCollapse-root {
+            padding: 16px;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <h1>Accordion Functionality Test</h1>
+    <p>Click on the accordion headers below to test the expand/collapse functionality:</p>
+
+    <!-- Test Accordion 1 -->
+    <div class="MuiAccordion-root">
+        <div class="MuiAccordionSummary-root" aria-expanded="false">
+            <span>Accordion 1: What is this test?</span>
+            <span class="MuiAccordionSummary-expandIconWrapper">▼</span>
+        </div>
+        <div class="MuiAccordionDetails-root">
+            <p>This is the content of the first accordion. It should be hidden by default and expand when you click the header.</p>
+        </div>
+    </div>
+
+    <!-- Test Accordion 2 -->
+    <div class="MuiAccordion-root">
+        <div class="MuiAccordionSummary-root" aria-expanded="false">
+            <span>Accordion 2: How does it work?</span>
+            <span class="MuiAccordionSummary-expandIconWrapper">▼</span>
+        </div>
+        <div class="MuiAccordionDetails-root">
+            <p>The JavaScript fix adds click handlers to make the accordions interactive. When clicked, the content expands smoothly with a transition animation.</p>
+        </div>
+    </div>
+
+    <!-- Test Accordion 3 with MuiCollapse -->
+    <div class="MuiAccordion-root">
+        <div class="MuiAccordionSummary-root" aria-expanded="false">
+            <span>Accordion 3: Alternative structure</span>
+            <span class="MuiAccordionSummary-expandIconWrapper">▼</span>
+        </div>
+        <div class="MuiCollapse-root">
+            <p>This accordion uses MuiCollapse-root instead of MuiAccordionDetails-root. The script should handle both cases.</p>
+        </div>
+    </div>
+
+    <!-- Load the accordion fix script -->
+    <script src="fix-accordions.js"></script>
+
+    <!-- Console output display -->
+    <div style="margin-top: 40px; padding: 20px; background-color: #f0f0f0; border-radius: 4px;">
+        <h3>Console Output:</h3>
+        <div id="console-output" style="font-family: monospace; font-size: 12px;"></div>
+    </div>
+
+    <script>
+        // Capture console.log output
+        const consoleOutput = document.getElementById('console-output');
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.join(' ');
+            const p = document.createElement('p');
+            p.textContent = message;
+            p.style.margin = '4px 0';
+            consoleOutput.appendChild(p);
+        };
+    </script>
+</body>
+</html>

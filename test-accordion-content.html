@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Accordion Content Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-result {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Accordion Content Analysis</h1>
+    <div id="results"></div>
+
+    <script>
+        function analyzeAccordions() {
+            const results = document.getElementById('results');
+            
+            // Find all accordion elements
+            const accordions = document.querySelectorAll('[class*="MuiAccordion-root"]');
+            
+            results.innerHTML += `<div class="test-result info">
+                <strong>Found ${accordions.length} accordion(s)</strong>
+            </div>`;
+            
+            if (accordions.length === 0) {
+                results.innerHTML += `<div class="test-result error">
+                    <strong>No accordions found!</strong><br>
+                    This page doesn't have any MUI accordions to test.
+                </div>`;
+                return;
+            }
+            
+            accordions.forEach((accordion, index) => {
+                const summary = accordion.querySelector('[class*="MuiAccordionSummary"]');
+                const details = accordion.querySelector('[class*="MuiAccordionDetails"]');
+                const collapse = accordion.querySelector('[class*="MuiCollapse"]');
+                
+                const contentElement = details || collapse;
+                
+                let resultHTML = `<div class="test-result ${contentElement ? 'success' : 'error'}">
+                    <strong>Accordion #${index + 1}</strong><br>`;
+                
+                if (summary) {
+                    const summaryText = summary.textContent.trim().substring(0, 100);
+                    resultHTML += `<strong>Title:</strong> ${summaryText}...<br>`;
+                }
+                
+                if (contentElement) {
+                    const contentText = contentElement.textContent.trim();
+                    const contentLength = contentText.length;
+                    const innerHTML = contentElement.innerHTML;
+                    const hasChildren = contentElement.children.length > 0;
+                    
+                    resultHTML += `<strong>Content Element:</strong> ${contentElement.className}<br>`;
+                    resultHTML += `<strong>Content Length:</strong> ${contentLength} characters<br>`;
+                    resultHTML += `<strong>Has Child Elements:</strong> ${hasChildren ? 'Yes (' + contentElement.children.length + ')' : 'No'}<br>`;
+                    resultHTML += `<strong>Current Display:</strong> ${window.getComputedStyle(contentElement).display}<br>`;
+                    resultHTML += `<strong>Current Height:</strong> ${window.getComputedStyle(contentElement).height}<br>`;
+                    resultHTML += `<strong>Current Max-Height:</strong> ${window.getComputedStyle(contentElement).maxHeight}<br>`;
+                    
+                    if (contentLength > 0) {
+                        resultHTML += `<strong>Content Preview:</strong><br><pre>${contentText.substring(0, 200)}${contentLength > 200 ? '...' : ''}</pre>`;
+                    } else {
+                        resultHTML += `<strong style="color: red;">⚠️ CONTENT IS EMPTY!</strong><br>`;
+                    }
+                } else {
+                    resultHTML += `<strong style="color: red;">⚠️ NO CONTENT ELEMENT FOUND!</strong><br>`;
+                    resultHTML += `Details element: ${details ? 'Found' : 'Not found'}<br>`;
+                    resultHTML += `Collapse element: ${collapse ? 'Found' : 'Not found'}<br>`;
+                }
+                
+                resultHTML += `</div>`;
+                results.innerHTML += resultHTML;
+            });
+        }
+        
+        // Run analysis when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', analyzeAccordions);
+        } else {
+            analyzeAccordions();
+        }
+    </script>
+</body>
+</html>
