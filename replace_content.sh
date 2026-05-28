@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "Replacing 'Rithwik' with 'Lorem Ipsum' and email addresses..."
+echo "Replacing candidate names with 'Lorem Ipsum' and email addresses..."
 echo ""
 
 # Count files to process
@@ -8,11 +8,11 @@ total=$(find . -name "*.html" -type f | wc -l | tr -d ' ')
 echo "Found $total HTML files to process"
 echo ""
 
-# Replace Rithwik (case insensitive)
-echo "1. Replacing 'Rithwik' with 'Lorem Ipsum'..."
-find . -name "*.html" -type f -exec sed -i '' 's/Rithwik/Lorem Ipsum/g' {} \;
-find . -name "*.html" -type f -exec sed -i '' 's/rithwik/lorem ipsum/g' {} \;
-find . -name "*.html" -type f -exec sed -i '' 's/RITHWIK/LOREM IPSUM/g' {} \;
+# Replace candidate name placeholders (case insensitive)
+echo "1. Replacing candidate names with 'Lorem Ipsum'..."
+find . -name "*.html" -type f -exec sed -i '' 's/Candidate Name/Lorem Ipsum/g' {} \;
+find . -name "*.html" -type f -exec sed -i '' 's/candidate name/lorem ipsum/g' {} \;
+find . -name "*.html" -type f -exec sed -i '' 's/CANDIDATE NAME/LOREM IPSUM/g' {} \;
 
 # Replace email addresses
 echo "2. Replacing email addresses..."
@@ -26,5 +26,5 @@ echo ""
 echo "✓ Replacement complete!"
 echo ""
 echo "Verifying changes..."
-echo "Remaining 'Rithwik' instances: $(grep -r "Rithwik" . --include="*.html" 2>/dev/null | wc -l | tr -d ' ')"
+echo "Remaining 'Candidate Name' instances: $(grep -r "Candidate Name" . --include="*.html" 2>/dev/null | wc -l | tr -d ' ')"
 echo "Remaining '@hellointerview.com' instances: $(grep -r "@hellointerview.com" . --include="*.html" 2>/dev/null | wc -l | tr -d ' ')"
