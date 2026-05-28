@@ -76,24 +76,46 @@
       sidebarClone.style.height = '100%';
       mobileSidebar.appendChild(sidebarClone);
       
-      // Fix all links in the cloned sidebar to work with relative paths
+      function getBasePathForAbsoluteLinks() {
+        var segments = window.location.pathname.split('/').filter(Boolean);
+        var host = window.location.hostname || '';
+
+        // GitHub Pages project sites live under /<repo-name>/...
+        if (host.indexOf('github.io') !== -1 && segments.length) {
+          return '/' + segments[0];
+        }
+
+        return '';
+      }
+
+      function normalizeSidebarHref(href, basePath) {
+        if (!href || href.charAt(0) !== '/' || href.indexOf('//') === 0) {
+          return href;
+        }
+
+        if (!basePath) {
+          return href;
+        }
+
+        if (href === '/') {
+          return basePath + '/';
+        }
+
+        if (href === basePath || href.indexOf(basePath + '/') === 0) {
+          return href;
+        }
+
+        return basePath + href;
+      }
+
+      // Fix all absolute links in the cloned sidebar for project-site hosting.
       const links = mobileSidebar.querySelectorAll('a[href]');
+      const basePath = getBasePathForAbsoluteLinks();
       links.forEach(link => {
         const href = link.getAttribute('href');
-        // If it's a relative link starting with /, make it work from current directory
-        if (href && href.startsWith('/') && !href.startsWith('//')) {
-          // Calculate the depth of current page
-          const currentPath = window.location.pathname;
-          const depth = (currentPath.match(/\//g) || []).length - 1;
-          
-          // Build relative path
-          let relativePath = '';
-          for (let i = 0; i < depth; i++) {
-            relativePath += '../';
-          }
-          
-          // Remove leading slash and prepend relative path
-          link.setAttribute('href', relativePath + href.substring(1));
+        const normalizedHref = normalizeSidebarHref(href, basePath);
+        if (normalizedHref && normalizedHref !== href) {
+          link.setAttribute('href', normalizedHref);
         }
       });
       
