@@ -1,12 +1,9 @@
 #!/bin/bash
 
 echo "======================================"
-echo "Injecting Hamburger Menu Fix"
+echo "Injecting Interaction Fixes"
 echo "======================================"
 echo ""
-
-# Create the script tag to inject
-SCRIPT_TAG='<script src="./fix-hamburger.js"></script></body>'
 
 # Count total HTML files
 total=$(find . -name "*.html" -type f | wc -l | tr -d ' ')
@@ -18,16 +15,34 @@ count=0
 
 # Process each HTML file
 find . -name "*.html" -type f | while read file; do
-    # Check if the file already has the fix
-    if grep -q "fix-hamburger.js" "$file"; then
-        echo "⏭️  Skipping (already has fix): $file"
+    depth=$(echo "$file" | tr -cd '/' | wc -c)
+    depth=$((depth - 1))
+
+    if [ $depth -eq 0 ]; then
+        script_base="./"
     else
-        # Inject the script before the closing </body> tag
-        # Use perl for in-place editing that works on macOS
-        perl -i -pe 's|</body>|<script src="./fix-hamburger.js"></script></body>|g' "$file"
-        
+        script_base=""
+        for ((i=0; i<depth; i++)); do
+            script_base="../$script_base"
+        done
+    fi
+
+    hamburger_tag="<script src=\"${script_base}fix-hamburger.js\"></script>"
+    accordion_tag="<script src=\"${script_base}fix-accordions.js\"></script>"
+
+    if ! grep -q "fix-hamburger.js" "$file"; then
+        perl -i -pe "s|</body>|${hamburger_tag}</body>|g" "$file"
+    fi
+
+    if ! grep -q "fix-accordions.js" "$file"; then
+        perl -i -pe "s|</body>|${accordion_tag}</body>|g" "$file"
+    fi
+
+    if grep -q "fix-hamburger.js" "$file" && grep -q "fix-accordions.js" "$file"; then
         count=$((count + 1))
-        echo "✅ Injected: $file"
+        echo "✅ Updated: $file"
+    else
+        echo "⚠️  Could not verify update: $file"
     fi
 done
 
@@ -35,9 +50,9 @@ echo ""
 echo "======================================"
 echo "✓ Injection Complete!"
 echo "======================================"
-echo "Processed files: $count"
+echo "Verified files: $count"
 echo ""
 echo "Next steps:"
-echo "1. Test locally by opening any HTML file"
+echo "1. Test locally by serving files over http"
 echo "2. Commit and push to GitHub"
 echo "3. Verify on GitHub Pages"
